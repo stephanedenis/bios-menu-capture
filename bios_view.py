@@ -48,7 +48,7 @@ def capture_loop(args):
         txt = "\n".join(f"{int(y):4d} {int(x):4d}  {t}" for y, x, t in blocks)
         if not txt:
             continue
-        STATE["text"] = txt; STATE["hash"] = h; STATE["n"] += 1
+        STATE["text"] = txt; STATE["hash"] = h; STATE["n"] += 1; last = h
         img.save(os.path.join(args.out, h + ".png"))
         open(os.path.join(args.out, h + ".txt"), "w").write(txt + "\n")
         print(f"[{time.strftime('%H:%M:%S')}] écran {h[:12]} ({len(blocks)} blocs)", flush=True)
