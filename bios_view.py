@@ -24,6 +24,8 @@ def capture_loop(args):
     for _ in range(args.warmup):
         grab(fd, mm, buf, need, 2.0)
     engine = RapidOCR()
+    hs = [int(v) for v in args.hash_size.lower().split("x")]
+    size = (hs[0], hs[1])
     os.makedirs(args.out, exist_ok=True)
     stable, since, last = None, time.time(), None
     while True:
@@ -34,7 +36,7 @@ def capture_loop(args):
         img = render_image(rgb, args.mono, args.threshold, args.bg)
         b = io.BytesIO(); img.save(b, "JPEG", quality=85)
         STATE["jpeg"] = b.getvalue()
-        h = phash(data, args.width, args.height, args.hash_size)
+        h = phash(data, args.width, args.height, size)
         if h != stable:
             stable, since = h, time.time()
             continue
