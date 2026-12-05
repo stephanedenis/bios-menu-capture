@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>BIOS — live</title>
+<style>
+body{background:#111;color:#ddd;font-family:ui-monospace,monospace;margin:1.2em}
+h2{font-weight:500;margin:0 0 .6em}
+img{width:800px;max-width:100%;image-rendering:pixelated;border:1px solid #444;background:#000}
+pre{white-space:pre-wrap;line-height:1.25;background:#1b1b1b;padding:.8em;border:1px solid #333}
+</style></head>
+<body>
+<h2>BIOS — image live et OCR</h2>
+<img id="v" src="/frame.jpg" alt="capture">
+<pre id="t">OCR en attente…</pre>
+<script>
+setInterval(()=>{document.getElementById('v').src='/frame.jpg?t='+Date.now();}, 700);
+setInterval(()=>{fetch('/text').then(r=>r.text()).then(x=>{document.getElementById('t').textContent=x||'OCR en attente…';});}, 1500);
+</script>
+</body></html>

@@ -65,6 +65,25 @@ captures/
 └── 3f2a…c1.json           # blocs OCR complets (boîtes, textes, scores)
 ```
 
+
+## Visionneuse web (sans écran sur la machine source)
+
+Si la machine qui porte le convertisseur n'a **pas d'écran**, `bios_view.py` sert l'image live
+et l'OCR en HTTP — on l'ouvre depuis n'importe quel navigateur :
+
+```bash
+python bios_view.py --device /dev/video5 --port 8080
+# puis : http://<machine>:8080/
+```
+
+- `/` page HTML (image rafraîchie ~1,4 Hz + texte OCR)
+- `/frame.jpg` dernière image JPEG
+- `/text` texte OCR courant
+- `--mono` pour le noir sur gris ; les écrans stables sont archivés dans `--out`.
+
+C'est la solution quand la sortie VGA va au convertisseur et qu'aucun moniteur n'est branché
+sur la machine source : pas de X11, pas de DISPLAY, juste un navigateur.
+
 ## Reconstruction des menus
 
 Le `.json` de chaque écran contient les **coordonnées** des blocs, ce qui permet de retrouver
