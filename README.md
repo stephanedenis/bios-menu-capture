@@ -104,3 +104,9 @@ différents. Le script d'analyse (`analyze.py`, à venir) reconstruit l'arbre co
 ## Licence
 
 MIT — voir [`LICENSE`](LICENSE).
+
+## Voir aussi
+
+Outil générique ; l'usage concret (BIOS Aptio du banc, captures archivées, réglages PCIe) est
+documenté dans [`equipment-rig`](https://github.com/stephanedenis/equipment-rig) :
+`docs/bios/README.md` (méthode et index) et `docs/bios-rig.md` (réglages).
