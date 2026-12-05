@@ -72,9 +72,32 @@ def rgb_from(data, w, h):
     out[:, 1::2, 0] = r1; out[:, 1::2, 1] = g1; out[:, 1::2, 2] = b1
     return out
 
-def clean_image(rgb, threshold, bg):
-    dark = rgb.astype(int).sum(axis=2) < threshold
-    return Image.fromarray(np.where(dark[:, :, None], 0, bg).astype(np.uint8).repeat(3, axis=2))
+# Palette VGA/EGA 16 couleurs (couleurs d'origine d'un BIOS texte).
+VGA_PALETTE = np.array([
+    (0, 0, 0), (0, 0, 170), (0, 170, 0), (0, 170, 170),
+    (170, 0, 0), (170, 0, 170), (170, 85, 0), (170, 170, 170),
+    (85, 85, 85), (85, 85, 255), (85, 255, 85), (85, 255, 255),
+    (255, 85, 85), (255, 85, 255), (255, 255, 85), (255, 255, 255),
+], dtype=np.uint8)
+
+def build_vga_lut():
+    i = np.arange(32768)
+    r = ((i >> 10) & 31) * 8 + 4; g = ((i >> 5) & 31) * 8 + 4; b = (i & 31) * 8 + 4
+    cols = np.stack([r, g, b], axis=1).astype(int)
+    d = ((cols[:, None, :] - VGA_PALETTE[None, :, :].astype(int)) ** 2).sum(axis=2)
+    return VGA_PALETTE[np.argmin(d, axis=1)]
+
+VGA_LUT = build_vga_lut()
+
+def render_image(rgb, mono, threshold, bg):
+    """Couleurs VGA 16 par défaut ; noir sur gris 2 niveaux si mono."""
+    if mono:
+        dark = rgb.astype(int).sum(axis=2) < threshold
+        return Image.fromarray(np.where(dark[:, :, None], 0, bg).astype(np.uint8).repeat(3, axis=2))
+    idx = (((rgb[:, :, 0].astype(np.uint16)) >> 3) << 10) | \
+          (((rgb[:, :, 1].astype(np.uint16)) >> 3) << 5) | \
+          ((rgb[:, :, 2].astype(np.uint16)) >> 3)
+    return Image.fromarray(VGA_LUT[idx])
 
 def phash(data, w, h, size):
     y = np.frombuffer(data, np.uint8).reshape(h, w // 2, 4)[:, :, 0]
@@ -92,6 +115,7 @@ def main():
     ap.add_argument("--hash-size", default="80x60")
     ap.add_argument("--threshold", type=int, default=300, help="somme RGB max du texte sombre")
     ap.add_argument("--bg", type=int, default=158, help="gris de fond de l'image nettoyée")
+    ap.add_argument("--mono", action="store_true", help="noir sur gris 2 niveaux au lieu des couleurs VGA")
     ap.add_argument("--no-ocr", action="store_true")
     args = ap.parse_args()
     hw = [int(v) for v in args.hash_size.lower().split("x")]
@@ -121,7 +145,7 @@ def main():
             if time.time() - since < args.settle or h == last:
                 continue
             rgb = rgb_from(data, W, H)
-            img = clean_image(rgb, args.threshold, args.bg)
+            img = render_image(rgb, args.mono, args.threshold, args.bg)
             blocks = []
             if engine is not None:
                 res, _ = engine(np.asarray(img.convert("RGB")), use_det=True, use_cls=False, use_rec=True)

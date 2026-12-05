@@ -48,7 +48,8 @@ pip install -r requirements.txt
 --width 800 --height 600   # mode vidéo (doit être supporté par le convertisseur)
 --settle 0.7               # secondes de stabilité avant capture
 --hash-size 80x60          # finesse de l'empreinte
---threshold 300            # seuil « texte sombre » (somme RGB)
+--threshold 300            # seuil « texte sombre » (somme RGB), avec --mono
+--mono                     # noir sur gris 2 niveaux (sinon : palette VGA 16, couleurs d'origine)
 ```
 
 Naviguez ensuite **librement** au clavier : chaque nouvel écran est archivé automatiquement.
@@ -74,8 +75,9 @@ différents. Le script d'analyse (`analyze.py`, à venir) reconstruit l'arbre co
 ## Notes
 
 - Le convertisseur VGA-USB est vu comme une webcam UVC (`/dev/videoN`).
-- Les couleurs d'un BIOS sont une **palette limitée** : l'image nettoyée est en 2 niveaux
-  (texte noir, fond gris) ; la version VGA 16 couleurs peut être ajoutée.
+- Les couleurs d'un BIOS sont une **palette limitée**. Par défaut, l'image est ramenée à la
+  **palette VGA/EGA 16 couleurs** (couleurs d'origine : gris, bleu, blanc…) via une LUT ;
+  l'option `--mono` produit une version **noir sur gris** à 2 niveaux.
 - Un convertisseur bon marché **décale** parfois le noir vers le bleu : le seuil de nettoyage
   s'appuie sur la **somme RGB** et non sur un canal.
 - Testé sur un Aptio Setup Utility (AMI) en 800×600, convertisseur « USB3.0 capture ».
